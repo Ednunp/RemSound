@@ -124,6 +124,29 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+    <!-- Prism (2026-12-19), the screen-reader output on Windows 10 and later; Tolk above stays for Windows 7 and 8. The official
+         v0.18.4 release's, see third-party\prism\BUILD.md. Its licence, notice and the licences of what it incorporates travel
+         with it. -->
+    <Content Include="..\..\third-party\prism\prism.dll">
+      <Link>prism.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\third-party\prism\LICENSES\prism\mpl-2.0.txt">
+      <Link>LICENSE-Prism.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\third-party\prism\NOTICE">
+      <Link>NOTICE-Prism.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\third-party\prism\LICENSES\**\*">
+      <Link>Prism licenses\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <!-- Install and Uninstall Scripts (vendored). A .cmd / .ps1 that install the .NET 10 Desktop Runtime RemSound
          needs, via winget, for the rare machine that doesn't have it yet. RemSound is a .NET 10 app, so
          it can't install its own runtime — it can't start without it — hence a plain script (cmd/ps1
@@ -162,8 +185,8 @@
           SkipUnchangedFiles="false" />
   </Target>
 
-  <!-- Same marker-independent guarantee for the Tolk DLLs: always copy them into a PUBLISHED build
-       so a release zip can never ship without the screen-reader libraries the "speak status line"
+  <!-- Same marker-independent guarantee for the Tolk DLLs and Prism (EnsurePrismPublished): always copy them into a
+       PUBLISHED build so a release zip can never ship without the screen-reader libraries the "speak status line"
        feature needs. -->
   <!-- The native libopus beside the exe, where Concentus looks for it: in the BUILD output (2026-09-26) and in every
        PUBLISH (2026-09-28). Both left opus.dll only under runtimes\win-x64\native\. Concentus loads it with a plain
@@ -191,6 +214,16 @@
       <_TolkFiles Include="..\..\tolk\Tolk.dll;..\..\tolk\nvdaControllerClient64.dll;..\..\tolk\SAAPI64.dll;..\..\tolk\LICENSE-Tolk.txt" />
     </ItemGroup>
     <Copy SourceFiles="@(_TolkFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" />
+  </Target>
+
+  <Target Name="EnsurePrismPublished" AfterTargets="Publish">
+    <ItemGroup>
+      <_PrismLicences Include="..\..\third-party\prism\LICENSES\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="..\..\third-party\prism\prism.dll" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="..\..\third-party\prism\LICENSES\prism\mpl-2.0.txt" DestinationFiles="$(PublishDir)LICENSE-Prism.txt" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="..\..\third-party\prism\NOTICE" DestinationFiles="$(PublishDir)NOTICE-Prism.txt" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="@(_PrismLicences)" DestinationFiles="@(_PrismLicences->'$(PublishDir)Prism licenses\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" />
   </Target>
 
   <!-- Same marker-independent guarantee for the install scripts: always land them in a PUBLISHED build

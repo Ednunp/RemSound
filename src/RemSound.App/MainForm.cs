@@ -6459,7 +6459,7 @@ public sealed partial class MainForm : Form
         statusReadout.Text = text;
     }
 
-    /// <summary>Speak the current connection status aloud through the active screen reader, via Tolk
+    /// <summary>Speak the current connection status aloud through the active screen reader, via Prism or Tolk
     /// (<see cref="ScreenReader"/>). Answers issue #13: NVDA sometimes can't see the status readout
     /// ("no status line found"), so this reads it on demand. Triggered only by a user-set global hotkey
     /// (screen-reader only, unset by default) — being a system-wide hotkey it works from anywhere. The

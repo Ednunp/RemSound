@@ -6,11 +6,8 @@ namespace RemSound.App;
 /// otherwise observe — most importantly a GLOBAL hotkey firing while RemSound isn't focused, where
 /// NVDA reads nothing on its own.
 ///
-/// Kept as an interface purely so the concrete backend can be swapped later without touching callers.
-/// Today the only implementation is <see cref="TolkScreenReaderOutput"/>, which works on every
-/// Windows version RemSound supports (including Windows 7). Prism (evaluated 2026-06-19) is the more
-/// modern option but hard-requires Windows 10+, so it can't replace Tolk while Win7 is supported — if
-/// that changes, add a PrismScreenReaderOutput and pick it per-OS in <see cref="ScreenReader"/>.
+/// Two implementations, picked per OS in <see cref="ScreenReader"/>: <see cref="PrismScreenReaderOutput"/> on
+/// Windows 10 and later, and <see cref="TolkScreenReaderOutput"/> on Windows 7 and 8, which Prism does not support.
 /// </summary>
 internal interface IScreenReaderOutput
 {

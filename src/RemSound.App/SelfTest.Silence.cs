@@ -7,7 +7,7 @@ namespace RemSound.App;
 /// SILENT AND INVISIBLE (Ed, 2026-09-27: the gate and a headless copy "should be silent and invisible", after NVDA read
 /// out the gate's password dialogs and menus while he worked). The gate's watcher (tools\GateTools watch) listens from
 /// outside to what a screen reader hears; these check the rules from inside, where the watcher cannot see - speech goes
-/// straight to NVDA through Tolk, not through any window.
+/// straight to NVDA through Prism or Tolk, not through any window.
 /// </summary>
 internal static partial class SelfTest
 {
@@ -42,8 +42,8 @@ internal static partial class SelfTest
             Windowless.SilentLaunch = silent;
         }
 
-        // Every way of speaking goes through ScreenReader, which the switch silences: Tolk's output is called in one file,
-        // and Windows' spoken notifications in one place.
+        // Every way of speaking goes through ScreenReader, which the switch silences: Tolk's and Prism's output are each
+        // called in one file, and Windows' spoken notifications in one place.
         var root = FindSourceRoot();
         if (root is null) return Skip("the starts are silent, but the source tree is not reachable to check every way of speaking (set REMSOUND_SOURCE_ROOT)");
         var speakers = new Dictionary<string, List<string>>();
@@ -53,14 +53,16 @@ internal static partial class SelfTest
                 var name = Path.GetFileName(file);
                 if (name.StartsWith("SelfTest", StringComparison.Ordinal) || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
                 var text = File.ReadAllText(file);
-                foreach (var way in new[] { "Tolk_Output(", "Tolk_Speak(", "RaiseAutomationNotification(", "nvdaController_speakText", "SpeechSynthesizer" })
+                foreach (var way in new[] { "Tolk_Output(", "Tolk_Speak(", "prism_backend_output(", "prism_backend_speak(", "RaiseAutomationNotification(", "nvdaController_speakText", "SpeechSynthesizer" })
                     if (text.Contains(way, StringComparison.Ordinal)) (speakers.TryGetValue(way, out var l) ? l : speakers[way] = []).Add(name);
             }
         Check(speakers.GetValueOrDefault("Tolk_Output(")?.SequenceEqual(["TolkScreenReaderOutput.cs"]) == true,
             $"Tolk may only be called from TolkScreenReaderOutput, behind ScreenReader's switch (found in: {string.Join(", ", speakers.GetValueOrDefault("Tolk_Output(") ?? [])})");
+        Check(speakers.GetValueOrDefault("prism_backend_output(")?.SequenceEqual(["PrismScreenReaderOutput.cs"]) == true,
+            $"Prism may only be called from PrismScreenReaderOutput, behind ScreenReader's switch (found in: {string.Join(", ", speakers.GetValueOrDefault("prism_backend_output(") ?? [])})");
         Check(speakers.GetValueOrDefault("RaiseAutomationNotification(")?.SequenceEqual(["ScreenReader.cs"]) == true,
             $"a spoken notification may only be raised from ScreenReader.Notify, behind the switch (found in: {string.Join(", ", speakers.GetValueOrDefault("RaiseAutomationNotification(") ?? [])})");
-        foreach (var way in new[] { "Tolk_Speak(", "nvdaController_speakText", "SpeechSynthesizer" })
+        foreach (var way in new[] { "Tolk_Speak(", "prism_backend_speak(", "nvdaController_speakText", "SpeechSynthesizer" })
             Check(!speakers.ContainsKey(way), $"nothing may speak around the switch with {way} (found in: {string.Join(", ", speakers.GetValueOrDefault(way) ?? [])})");
         // And the switch itself, driven (it read the two methods' source until 2026-09-28): with it down, neither speech
         // nor a spoken notification gets out.
@@ -72,7 +74,7 @@ internal static partial class SelfTest
             ScreenReader.Notify(label, "this must never be heard");
         }
         Check(Interlocked.Read(ref ScreenReader.ReachedForTest) == reachedBefore, "ScreenReader.Speak and Notify must both stop at the switch - something got out");
-        return "--silent and --headless starts say nothing and play nothing, an ordinary start keeps both; Tolk and spoken "
+        return "--silent and --headless starts say nothing and play nothing, an ordinary start keeps both; Tolk, Prism and spoken "
              + "notifications are reached only through ScreenReader, which stops at the switch";
     }
 

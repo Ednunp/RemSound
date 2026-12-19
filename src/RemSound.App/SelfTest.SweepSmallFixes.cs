@@ -183,6 +183,60 @@ internal static partial class SelfTest
         return "with no screen reader RemSound looked again after a few seconds and spoke once NVDA was there, loading Tolk once";
     }
 
+    /// <summary>Prism on Windows 10 and later, Tolk before. Prism looks again for a screen reader as Tolk does, and at once
+    /// when its output fails: its NVDA connection never comes back after NVDA restarts.</summary>
+    private static string? PrismFindsTheScreenReader()
+    {
+        Check(!ScreenReader.UsesPrism(new Version(6, 1, 7601)) && !ScreenReader.UsesPrism(new Version(6, 3, 9600)),
+            "Windows 7 and 8.1 must keep Tolk - prism.dll does not load there");
+        Check(ScreenReader.UsesPrism(new Version(10, 0, 19045)) && ScreenReader.UsesPrism(new Version(10, 0, 26100)),
+            "Windows 10 and 11 must use Prism");
+
+        var clock = 1_000_000L;
+        var found = false;
+        var inits = 0;
+        var finds = 0;
+        var failNext = 0;
+        var spoken = new List<string>();
+        var prism = new PrismScreenReaderOutput
+        {
+            InitForTest = () => { inits++; return true; },
+            FindForTest = () => { finds++; return found; },
+            OutputForTest = text =>
+            {
+                if (failNext > 0) { failNext--; return 16; }   // PRISM_ERROR_BACKEND_NOT_AVAILABLE
+                spoken.Add(text);
+                return 0;
+            },
+            ClockForTest = () => clock,
+        };
+        Check(!prism.Speak("first") && finds == 1, "premise: with no screen reader running, nothing is spoken");
+        clock += 1000;
+        Check(!prism.Speak("again") && finds == 1, "within a few seconds it must not look again - speech is asked for often");
+        found = true;
+        clock += (long)PrismScreenReaderOutput.RetryAfter.TotalMilliseconds;
+        Check(prism.Speak("now") && spoken.SequenceEqual(["now"]), "once a screen reader is running, it must be found the next time there is something to say");
+        Check(prism.Speak("and again") && finds == 2, "and once found, it speaks without looking again");
+
+        failNext = 1;                                            // NVDA restarted: the old connection fails once
+        Check(prism.Speak("back") && spoken[^1] == "back" && finds == 3,
+            "THE RESTART: a screen reader whose output failed must be looked for again at once, and the text said there");
+
+        found = false;                                           // and now it is gone
+        failNext = 1;
+        Check(!prism.Speak("nobody") && finds == 4, "with the screen reader gone, nothing is spoken");
+        Check(!prism.Speak("still nobody") && finds == 4, "and it waits a few seconds before looking again");
+        Check(inits == 1, $"Prism's context is made once, however often it looks for the screen reader ({inits})");
+        prism.Shutdown();
+
+        var missing = new PrismScreenReaderOutput { InitForTest = () => throw new DllNotFoundException(), ClockForTest = () => clock };
+        Check(!missing.Speak("hello") && missing.LibraryMissing, "a missing prism.dll means silence, never an exception");
+        clock += (long)PrismScreenReaderOutput.RetryAfter.TotalMilliseconds;
+        Check(!missing.Speak("hello") && missing.AttemptsForTest == 1, "and it is never looked for again (ScreenReader hands over to Tolk)");
+        return "Prism on Windows 10 and later, Tolk on 7 and 8.1; Prism found a screen reader that started later, found it again at once "
+             + "after a failed output, and a missing prism.dll stayed silent";
+    }
+
     /// <summary>The Server window on what happens: an address that connects at once closes it, without a word (Ed,
     /// 2026-09-29: "when you connect to a server it should close the connect to server window ... that should just be
     /// silent when you connect"); a name that can't be found is said, once.</summary>

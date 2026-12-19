@@ -423,7 +423,7 @@ internal static class AppInstaller
 
     // ---------------- file copy ----------------
 
-    /// <summary>Copy the PROGRAM files (exe, DLLs, native runtimes, default sounds, manual, Tolk, …) —
+    /// <summary>Copy the PROGRAM files (exe, DLLs, native runtimes, default sounds, manual, Prism, Tolk, …) —
     /// everything beside the exe EXCEPT the user-data entries, which are handled separately so the
     /// tick-boxes can include or exclude them. Overwrites, so a re-run cleanly updates/repairs.</summary>
     internal static void CopyProgramFilesForTest(string source, string target) => CopyProgramFiles(source, target);

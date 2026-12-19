@@ -31,7 +31,7 @@ internal sealed class MainFormHotkeyController : IDisposable
     private readonly Action sendSystemVolumeDown;
     private readonly Action sendSystemMuteToggle;
     private readonly Action quickProfileSwitch;
-    // Speak the connection status line aloud through the active screen reader (Tolk). Screen-reader
+    // Speak the connection status line aloud through the active screen reader (Prism or Tolk). Screen-reader
     // specific (issue #13); unset by default. Global so it reads the status even when RemSound isn't
     // focused — the case NVDA can't otherwise cover.
     private readonly Action speakStatusLine;

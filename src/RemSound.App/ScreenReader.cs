@@ -5,11 +5,8 @@ namespace RemSound.App;
 /// chiefly the "speak the status line" hotkey (GitHub issue #13), which must read aloud even when the
 /// global hotkey fires while RemSound isn't the focused window.
 ///
-/// Holds a single backend, created once on first use. Today that is always Tolk, which works on every
-/// Windows version RemSound supports — including Windows 7. The interface seam exists so a future build
-/// can choose a different backend per OS without changing any caller: branch inside
-/// <see cref="CreateBackend"/>. (Prism is the modern successor to Tolk but requires Windows 10+, so it
-/// can't be the default while Win7 is supported — see <see cref="IScreenReaderOutput"/>.)
+/// Holds a single backend, created once on first use: Prism on Windows 10 and later, Tolk on Windows 7 and 8,
+/// which Prism does not support.
 /// </summary>
 internal static class ScreenReader
 {
@@ -33,13 +30,10 @@ internal static class ScreenReader
         get { lock (sync) { return backend ??= CreateBackend(); } }
     }
 
-    private static IScreenReaderOutput CreateBackend()
-    {
-        // Win7-safe default. To adopt Prism on Windows 10+ later, branch on Environment.OSVersion
-        // here and return a PrismScreenReaderOutput when the OS is >= Windows 10 — callers below stay
-        // exactly as they are.
-        return new TolkScreenReaderOutput();
-    }
+    private static IScreenReaderOutput CreateBackend() =>
+        UsesPrism(Environment.OSVersion.Version) ? new PrismScreenReaderOutput() : new TolkScreenReaderOutput();
+
+    internal static bool UsesPrism(Version windows) => windows.Major >= 10;
 
     /// <summary>Speak text through the active screen reader (best-effort; silent if none is running).
     /// Returns true if it reached a screen reader.</summary>
@@ -49,6 +43,11 @@ internal static class ScreenReader
         HeadlessRecords.Note(HeadlessRecords.Speech, text);
         if (Suppressed) return false;
         Interlocked.Increment(ref ReachedForTest);
+        var speaker = Backend;
+        if (speaker.Speak(text, interrupt)) return true;
+        // prism.dll would not load: Tolk, which ships beside it for Windows 7, takes over.
+        if (speaker is not PrismScreenReaderOutput { LibraryMissing: true }) return false;
+        lock (sync) { if (backend == speaker) backend = new TolkScreenReaderOutput(); }
         return Backend.Speak(text, interrupt);
     }
 
