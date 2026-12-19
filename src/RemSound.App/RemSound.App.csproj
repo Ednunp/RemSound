@@ -124,14 +124,15 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
-    <!-- Prism (2026-12-19), the screen-reader output on Windows 10 and later; Tolk above stays for Windows 7 and 8. Built from
-         source, see third-party\prism\BUILD.md. Its licence, notice and the licences of what it incorporates travel with it. -->
+    <!-- Prism (2026-12-19), the screen-reader output on Windows 10 and later; Tolk above stays for Windows 7 and 8. The official
+         v0.18.4 release's, see third-party\prism\BUILD.md. Its licence, notice and the licences of what it incorporates travel
+         with it. -->
     <Content Include="..\..\third-party\prism\prism.dll">
       <Link>prism.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
-    <Content Include="..\..\third-party\prism\LICENSE">
+    <Content Include="..\..\third-party\prism\LICENSES\prism\mpl-2.0.txt">
       <Link>LICENSE-Prism.txt</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
@@ -220,7 +221,7 @@
       <_PrismLicences Include="..\..\third-party\prism\LICENSES\**\*" />
     </ItemGroup>
     <Copy SourceFiles="..\..\third-party\prism\prism.dll" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" />
-    <Copy SourceFiles="..\..\third-party\prism\LICENSE" DestinationFiles="$(PublishDir)LICENSE-Prism.txt" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="..\..\third-party\prism\LICENSES\prism\mpl-2.0.txt" DestinationFiles="$(PublishDir)LICENSE-Prism.txt" SkipUnchangedFiles="false" />
     <Copy SourceFiles="..\..\third-party\prism\NOTICE" DestinationFiles="$(PublishDir)NOTICE-Prism.txt" SkipUnchangedFiles="false" />
     <Copy SourceFiles="@(_PrismLicences)" DestinationFiles="@(_PrismLicences->'$(PublishDir)Prism licenses\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" />
   </Target>
