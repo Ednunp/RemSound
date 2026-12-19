@@ -727,6 +727,7 @@ internal static partial class SelfTest
         RunStep(results, "SWEEP FIXES: Save as from a locked profile writes an editable copy", SaveAsFromALockedProfileIsEditable);
         RunStep(results, "SWEEP FIXES: choosing a sound with Browse switches it on", BrowseSwitchesASoundOn);
         RunStep(results, "SWEEP FIXES: speech finds a screen reader that starts after RemSound", SpeechFindsTheScreenReaderLater);
+        RunStep(results, "SCREEN READER: Prism on Windows 10 and later, Tolk before; finds a screen reader that starts later or comes back", PrismFindsTheScreenReader);
         RunStep(results, "SWEEP FIXES: the Server window closes quietly on a connect, and says Connecting and a name it cannot find, once", TheServerWindowSaysWhatHappens);
         RunStep(results, "SWEEP FIXES: the start-up repair's answer opens in front of everything", TheRepairAnswerIsInFront);
         // 2026-09-25 sweep, Ed: "yes fix those 2" - a profile saved over, and one lost track of by renaming.
@@ -3024,7 +3025,12 @@ internal static partial class SelfTest
         // The custom-modes Opus for Jamulus-style frames (2026-09-26), with its licence, beside the exe.
         Check(File.Exists(Path.Combine(root, "remsound-opus.dll")), "remsound-opus.dll (the Jamulus-style Opus library) must ship beside the exe");
         Check(File.Exists(Path.Combine(root, "LICENSE-remsound-opus.txt")), "and its licence, LICENSE-remsound-opus.txt");
-        return "manual, cue sounds, native Opus, the Jamulus-style Opus library and its licence";
+        // The screen-reader libraries: Prism on Windows 10 and later, Tolk on Windows 7 and 8.
+        Check(File.Exists(Path.Combine(root, "prism.dll")), "prism.dll (screen-reader output on Windows 10 and later) must ship beside the exe");
+        Check(File.Exists(Path.Combine(root, "LICENSE-Prism.txt")) && File.Exists(Path.Combine(root, "NOTICE-Prism.txt")),
+            "and its licence and notice, LICENSE-Prism.txt and NOTICE-Prism.txt");
+        Check(File.Exists(Path.Combine(root, "Tolk.dll")), "Tolk.dll (screen-reader output on Windows 7 and 8) must ship beside the exe");
+        return "manual, cue sounds, native Opus, the Jamulus-style Opus library and its licence, Prism and Tolk";
     }
 
     /// <summary>A checkbox that reports itself focused, so the gate can drive the focus half of the

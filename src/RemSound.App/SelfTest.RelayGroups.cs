@@ -861,8 +861,11 @@ internal static partial class SelfTest
                 if (name != "MainFormHotkeyController.cs" && text.Contains("MessageBoxW(", StringComparison.Ordinal))
                     bypasses.Add($"{name} (Windows' raw message box)");
             }
-            // Tolk (and NVDA's own controller) is the speech library; anything but its wrapper calling it goes round the switch.
+            // Tolk and Prism (and NVDA's own controller) are the speech libraries; anything but their wrappers calling them goes
+            // round the switch.
             if (name != "TolkScreenReaderOutput.cs" && System.Text.RegularExpressions.Regex.IsMatch(text, @"\bTolk_\w+\(|""Tolk\.dll""|nvdaController_\w+\("))
+                bypasses.Add($"{name} (the speech library called directly)");
+            if (name != "PrismScreenReaderOutput.cs" && System.Text.RegularExpressions.Regex.IsMatch(text, @"\bprism_\w+\(|""prism\.dll"""))
                 bypasses.Add($"{name} (the speech library called directly)");
         }
         Check(speakers.Count > 0, "the app must speak somewhere, or this guard is watching nothing");

@@ -163,6 +163,10 @@ if (Test-Path -LiteralPath (Join-Path $publishDir 'runtimes\win-x64\native\opus.
 # And beside RemSound.exe, where Concentus looks. Only there does the native libopus get used however RemSound is first
 # started; the check above passed for months while a copy first started from another folder used the managed fallback.
 if (Test-Path -LiteralPath (Join-Path $publishDir 'opus.dll')) { Pass "native opus.dll beside RemSound.exe" } else { Fail "opus.dll is not beside RemSound.exe - Concentus will use its managed fallback unless RemSound is first started from its own folder" }
+# The screen-reader libraries: Prism on Windows 10 and later, Tolk on Windows 7 and 8.
+foreach ($lib in @('prism.dll', 'LICENSE-Prism.txt', 'NOTICE-Prism.txt', 'Tolk.dll')) {
+    if (Test-Path -LiteralPath (Join-Path $publishDir $lib)) { Pass "$lib bundled" } else { Fail "$lib missing beside RemSound.exe" }
+}
 # The VST plugin ships in a plugin\ folder next to the exe. RemSound.App.csproj copies it in after
 # publish with ContinueOnError, so a failed copy would not stop the build. The DAW plugin menu's
 # Install plugin copies from that folder, so an empty or missing one leaves it nothing to install.

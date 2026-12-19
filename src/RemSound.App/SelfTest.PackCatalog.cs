@@ -547,6 +547,7 @@ internal static partial class SelfTest
         ["SWEEP FIXES: Save as from a locked profile writes an editable copy"] = (StepTier.Area, "settings-profiles", "SelfTest.SweepSmallFixes.cs"),
         ["SWEEP FIXES: choosing a sound with Browse switches it on"] = (StepTier.Area, "cues-sounds", "SelfTest.SweepSmallFixes.cs"),
         ["SWEEP FIXES: speech finds a screen reader that starts after RemSound"] = (StepTier.Area, "accessibility", "SelfTest.SweepSmallFixes.cs"),
+        ["SCREEN READER: Prism on Windows 10 and later, Tolk before; finds a screen reader that starts later or comes back"] = (StepTier.Area, "accessibility", "SelfTest.SweepSmallFixes.cs"),
         ["SWEEP FIXES: the Server window closes quietly on a connect, and says Connecting and a name it cannot find, once"] = (StepTier.Area, "relay-server", "SelfTest.SweepSmallFixes.cs"),
         ["SWEEP FIXES: the start-up repair's answer opens in front of everything"] = (StepTier.Area, "dialogs-ui", "SelfTest.SweepSmallFixes.cs"),
         ["INVISIBLE: a hidden window stays off every screen and is never always-on-top, however it is moved"] = (StepTier.Core, "headless-cli", "SelfTest.Silence.cs"),

@@ -3,7 +3,7 @@
 # What it produces
 # ----------------
 # A zip that MIRRORS the publish folder (every current code fix, the program files, pdb symbols,
-# all runtimes, default sounds, readme, Tolk, install scripts) but with NONE of your personal state -
+# all runtimes, default sounds, readme, Prism and Tolk, install scripts) but with NONE of your personal state -
 # no profiles, config, logs or recordings. A tester unzips it, runs RemSound.exe, and it builds its own
 # fresh config on first launch.
 #
@@ -46,7 +46,7 @@ if (-not $SkipGate -and (Test-Path $gate)) {
 }
 
 # 1. Fresh Release publish = exactly what deploy-test puts in the publish folder (program files, pdb,
-#    all runtimes, default sounds, readme, Tolk, install scripts). Fresh = never run = no user state.
+#    all runtimes, default sounds, readme, Prism and Tolk, install scripts). Fresh = never run = no user state.
 Write-Host "Publishing Release to a fresh folder: $staging" -ForegroundColor Cyan
 & dotnet publish $proj -c Release -o $staging --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
